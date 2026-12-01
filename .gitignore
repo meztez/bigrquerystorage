@@ -20,3 +20,19 @@ autobrew
 auth.json
 .vscode/*
 .posit/*
+
+# Boostao Blueprint
+!scripts/check-okf.py
+!scripts/okf_checks.d/*.py
+__pycache__/
+*.pyc
+.agents.local.md
+CLAUDE.local.md
+.blueprint-harvest/
+*.blueprint.new
+site/okf/
+_site/
+.Rproj.user/
+*.Rcheck/
+Meta/
+doc/

@@ -5,3 +5,5 @@ configure text eol=lf
 cleanup   text eol=lf
 *.sh      text eol=lf
 Makevars* text eol=lf
+scripts/check-okf.py linguist-vendored eol=lf
+scripts/build-okf-viewer.py linguist-vendored eol=lf

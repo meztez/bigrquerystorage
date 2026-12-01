@@ -1,0 +1,35 @@
+# Boostao Blueprint — OKF v0.3 configuration (overrides only; defaults live in check-okf.py)
+# Docs: https://github.com/Boostao/blueprint
+
+[blueprint]
+version = "1.0.0"
+
+[project]
+name = "bigrquerystorage"
+title = "bigrquerystorage — R Interface to Google BigQuery Storage API"
+repo = "meztez/bigrquerystorage"
+tier = "core"
+traits = ["r-pkg"]
+
+[paths]
+allowed_exact_md = [
+  "cran-comments.md",
+  "NEWS.md",
+  "LICENSE.md",
+  "scripts/benchmark_bigrquerystorage_readme.md",
+]
+# Generated README benchmark snippet uses repo-root-relative figure paths (man/figures/...)
+historical_prefixes = ["scripts"]
+prune_dirs = [
+  "man",
+  "*.Rcheck",
+  "renv",
+  "revdep",
+  "_site",
+]
+
+[viewer]
+enabled = true
+title = "bigrquerystorage — R Interface to Google BigQuery Storage API"
+subtitle = "OKF v0.3 Knowledge Base — R + C++17 gRPC/Arrow Client"
+theme = "blueprint"

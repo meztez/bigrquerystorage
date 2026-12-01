@@ -1,0 +1,29 @@
+name: OKF Hygiene
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-okf:
+    name: OKF v0.3 Hygiene Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          # Full history required so covers: diff checks can compare against the PR base branch
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run OKF v0.3 hygiene gate
+        run: python3 scripts/check-okf.py --github-annotations

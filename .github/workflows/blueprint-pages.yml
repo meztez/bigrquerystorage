@@ -1,0 +1,76 @@
+name: Publish Blueprint Knowledge Base (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "okf/**"
+      - "okf.toml"
+      - ".github/workflows/blueprint-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build Static OKF v0.3 Viewer
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Run OKF v0.3 hygiene gate
+        run: python3 scripts/check-okf.py --github-annotations
+
+      - name: Build static OKF v0.3 viewer to _site/blueprint/
+        run: |
+          mkdir -p _site/blueprint
+          uvx --from git+https://github.com/Boostao/blueprint blueprint viewer . --output _site/blueprint
+          test -s _site/blueprint/index.html
+          cat <<'EOF' > _site/index.html
+          <!doctype html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <meta http-equiv="refresh" content="0; url=./blueprint/">
+            <link rel="canonical" href="./blueprint/">
+            <title>bigrquerystorage — Blueprint Knowledge Base</title>
+          </head>
+          <body>
+            <p>Redirecting to <a href="./blueprint/">bigrquerystorage Blueprint Knowledge Base</a>&hellip;</p>
+          </body>
+          </html>
+          EOF
+          touch _site/.nojekyll
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
