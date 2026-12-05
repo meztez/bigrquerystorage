@@ -1,3 +1,8 @@
+# bigrquerystorage (development version)
+
+* `configure` now restricts the `PROTOBUF_DEPRECATED` `sed` pass to generated
+  `.pb.cc`/`.pb.h` files and cleans up temporary `*.pb.*.bak` files.
+
 # bigrquerystorage 1.3.1
 
 ## Bug fixes
