@@ -1,12 +1,16 @@
-## Resubmission / prompt patch release note
+## Patch release note (`1.3.2`)
 
-This is a prompt bugfix release (`1.3.1`, 4 days after `1.3.0`) to address two
-regressions introduced in `1.3.0` and reported by the `bigrquery` maintainer:
+This is a patch release (`1.3.2`) addressing an intermittent R-exit segfault
+introduced in `1.3.0`/`1.3.1` and a minor `configure` cleanup:
 
-* Fix a use-after-free segfault on Linux when downloading single-batch fallback
-  columns (such as `STRUCT` columns containing strings) (#94).
-* Fix silent coercion of incompatible column types or unparseable values to
-  `NULL` in `bqs_table_upload()` (#96).
+* Fix an intermittent segfault at R exit after `bqs_table_download()` (#98) by
+  creating gRPC read and write channels lazily without speculative
+  `GetState(true)` warm-up, delegating `GRPC_DEFAULT_SSL_ROOTS_FILE_PATH` to
+  gRPC's shared default root store on initial/unchanged auth (with explicit
+  fallback if the env var changes mid-session), and enabling `finalizeOnExit`
+  on the cached `BigQueryReadClient` external pointer.
+* Restrict `configure`'s `PROTOBUF_DEPRECATED` `sed` pass to generated
+  `.pb.cc`/`.pb.h` files and remove temporary `*.pb.*.bak` files.
 
 ## Test environments
 
@@ -18,18 +22,25 @@ regressions introduced in `1.3.0` and reported by the `bigrquery` maintainer:
 
 ## R CMD check results
 
-0 errors | 0 warnings | 1 note
-
-* `Days since last update: 4` — prompt patch release for the two `1.3.0`
-  regressions described above.
-* Local Fedora checks also report the standard system compiler flag NOTE
-  (`-Werror=format-security`, `-D_FORTIFY_SOURCE=3`, etc.); all 10 GitHub
-  Actions jobs pass with 0 errors and 0 warnings (including live BigQuery
-  integration tests: 383 PASS, 0 FAIL, 0 WARN).
-* `urlchecker::url_check()`: all URLs OK.
+* Local `R CMD check --as-cran` (`bigrquerystorage_1.3.2.tar.gz`):
+  * `checking CRAN incoming feasibility ... OK`
+  * `checking PDF version of manual ... OK`
+  * `checking HTML version of manual ... OK`
+  * `0 warnings | 1 note`: standard Fedora system compiler flag NOTE
+    (`-Werror=format-security`, `-Wp,-D_GLIBCXX_ASSERTIONS`,
+    `-Wp,-U_FORTIFY_SOURCE,-D_FORTIFY_SOURCE=3`, `-march=x86-64`,
+    `-mno-omit-leaf-frame-pointer`, `-mtls-dialect=gnu2`).
+  * Offline unit tests (`bigint`, `convert`, `client`): `276 PASS | 0 FAIL | 0 WARN | 0 SKIP`.
+  * Live integration tests auto-ran via `~/.Renviron` (`neoxone-testing`):
+    `342 PASS | 0 WARN | 0 SKIP | 5 FAIL` — all 5 failures are
+    `bqs_table_upload()` tests returning `Streaming insert is not allowed in free tier`.
+* GitHub Actions (PR #99, prior commit `0761a51` before the mid-session SSL
+  root reload tweak): all 10 Ubuntu/macOS/Windows jobs passed all offline and
+  live BigQuery read/TLS tests (`328–341 PASS | 0 WARN | 0 SKIP`) with the same
+  5 free-tier streaming-insert errors on the CI test project.
+* `urlchecker::url_check()`: all 18 URLs OK.
 
 ## Downstream dependencies
 
-* The only CRAN reverse dependency is `bigrquery`; both fixes in `1.3.1`
-  directly address regressions affecting `bigrquery`'s Arrow download/upload
-  integration with `bigrquerystorage` 1.3.0.
+* The only CRAN reverse dependency is `bigrquery`; `1.3.2` preserves the exact
+  4-export `NAMESPACE` and API contract.

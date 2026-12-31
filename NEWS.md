@@ -1,4 +1,6 @@
-# bigrquerystorage (development version)
+# bigrquerystorage 1.3.2
+
+## Bug fixes
 
 * `configure` now restricts the `PROTOBUF_DEPRECATED` `sed` pass to generated
   `.pb.cc`/`.pb.h` files and cleans up temporary `*.pb.*.bak` files.
@@ -8,8 +10,9 @@
     pool setup, or pre-DDL upload hook, avoiding background `SSL_CTX` creation
     racing OpenSSL cleanup at exit.
   * Let gRPC read `GRPC_DEFAULT_SSL_ROOTS_FILE_PATH` directly in `bqs_auth()`
-    instead of passing `pem_root_certs` per channel so it reuses its shared
-    default root certificate store.
+    on initial and unchanged auth so it reuses its shared default root
+    certificate store, while falling back to explicit `pem_root_certs` if the
+    environment variable changes mid-session.
   * Enable `finalizeOnExit` on the cached `BigQueryReadClient` external
     pointer so client handles are released during R exit finalizers before
     process teardown.
