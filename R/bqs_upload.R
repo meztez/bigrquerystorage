@@ -87,10 +87,6 @@ bqs_table_upload <- function(
 
   bqs_auth()
 
-  if (!is.data.frame(values) || nrow(values) >= 4096L) {
-    bqs_warm_write_channels(.global$client$ptr, if (max_stream_count > 0L) max_stream_count else threads)
-  }
-
   bq_tbl <- bigrquery::bq_table(project, dataset, table)
   prep <- bqs_prepare_upload_table(
     bq_tbl = bq_tbl,

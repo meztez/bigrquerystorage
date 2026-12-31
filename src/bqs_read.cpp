@@ -245,7 +245,7 @@ SEXP bqs_ipc_stream(SEXP client,
 
   if (n_streams > 0) {
     int num_threads = std::min(n_streams, target_threads);
-    client_ptr->EnsureChannels(static_cast<size_t>(num_threads), true);
+    client_ptr->EnsureChannels(static_cast<size_t>(num_threads), false);
 
     ParallelState state(num_threads);
     state.n = n;
@@ -390,7 +390,7 @@ SEXP bqs_download_direct(SEXP client,
 
     if (do_async_split) {
       int num_threads = orig_n * 2;
-      client_ptr->EnsureChannels(static_cast<size_t>(num_threads), true);
+      client_ptr->EnsureChannels(static_cast<size_t>(num_threads), false);
 
       ParallelState state(num_threads);
       state.n = n;
@@ -478,7 +478,7 @@ SEXP bqs_download_direct(SEXP client,
       pages_count = static_cast<long>(state.pages.load());
     } else {
       int num_threads = std::min(orig_n, target_threads);
-      client_ptr->EnsureChannels(static_cast<size_t>(num_threads), true);
+      client_ptr->EnsureChannels(static_cast<size_t>(num_threads), false);
 
       ParallelState state(num_threads);
       state.n = n;

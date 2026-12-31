@@ -69,3 +69,66 @@ jobs:
           upload-snapshots: true
           build_args: 'c("--no-manual","--compact-vignettes=gs+qpdf")'
 
+      - name: "Fresh-process exit teardown check (#98)"
+        if: matrix.config.r == 'release' && !matrix.config.deps
+        shell: Rscript {0}
+        run: |
+          rcheck_lib <- normalizePath(file.path(getwd(), "check", "bigrquerystorage.Rcheck"), mustWork = TRUE)
+          lib_paths <- c(rcheck_lib, .libPaths())
+          Sys.setenv(R_LIBS = paste(lib_paths, collapse = .Platform$path.sep))
+          rscript <- file.path(R.home("bin"), if (.Platform$OS.type == "windows") "Rscript.exe" else "Rscript")
+
+          if (.Platform$OS.type == "windows") {
+            roots_candidates <- system.file("roots.pem", package = "bigrquerystorage", lib.loc = rcheck_lib)
+          } else {
+            roots_candidates <- c("/etc/ssl/cert.pem", "/etc/ssl/certs/ca-certificates.crt", "/etc/ssl/certs/ca-bundle.crt")
+          }
+          roots <- roots_candidates[nzchar(roots_candidates) & file.exists(roots_candidates)][1]
+          if (!is.na(roots)) {
+            Sys.setenv(GRPC_DEFAULT_SSL_ROOTS_FILE_PATH = roots)
+            cat("Using GRPC_DEFAULT_SSL_ROOTS_FILE_PATH =", roots, "\n")
+          }
+
+          run_check <- function(label, expr, n_iter) {
+            for (i in seq_len(n_iter)) {
+              out <- suppressWarnings(system2(
+                rscript,
+                c("--vanilla", "-e", shQuote(expr)),
+                stdout = TRUE,
+                stderr = TRUE
+              ))
+              status <- attr(out, "status")
+              if (is.null(status)) status <- 0L
+              bad <- any(grepl("caught segfault|address .* not mapped|fatal error", out, ignore.case = TRUE))
+              if (status != 0L || bad) {
+                cat(sprintf("FAIL [%s iter %d] status=%d\n%s\n", label, i, status, paste(out, collapse = "\n")))
+                quit(status = 1L)
+              }
+            }
+            cat(sprintf("PASS [%s] %d/%d clean exits\n", label, n_iter, n_iter))
+          }
+
+          run_check(
+            "bqs_client",
+            paste(
+              "svc <- system.file('bqs_config/bigquerystorage_grpc_service_config.json', package = 'bigrquerystorage', mustWork = TRUE);",
+              "p <- bigrquerystorage:::bqs_client('ci-exit-test', svc, access_token = 'dummy', root_certificate = '', target = '127.0.0.1:1');",
+              "invisible(p)"
+            ),
+            10L
+          )
+
+          if (nzchar(Sys.getenv("BIGQUERY_TEST_PROJECT")) && nzchar(Sys.getenv("GCP_SERVICE_ACCOUNT"))) {
+            run_check(
+              "bqs_table_download",
+              paste(
+                "tmp <- tempfile(fileext = '.json'); on.exit(unlink(tmp));",
+                "writeBin(base64enc::base64decode(Sys.getenv('GCP_SERVICE_ACCOUNT')), tmp);",
+                "bigrquery::bq_auth(path = tmp);",
+                "x <- bigrquerystorage::bqs_table_download('bigquery-public-data.usa_names.usa_1910_current', parent = Sys.getenv('BIGQUERY_TEST_PROJECT'), n_max = 5, quiet = TRUE);",
+                "stopifnot(nrow(x) == 5L)"
+              ),
+              5L
+            )
+          }
+

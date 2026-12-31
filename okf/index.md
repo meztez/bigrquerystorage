@@ -6,7 +6,7 @@ description: "Canonical knowledge map, architecture overview, type invariants, a
 
 # bigrquerystorage — R Interface to Google BigQuery Storage API
 
-`bigrquerystorage` (`meztez/bigrquerystorage`, v1.3.1, Apache-2.0, `R >= 4.1`) is a CRAN R + C++17 package wrapping Google's BigQuery Storage v1 gRPC APIs (`BigQueryRead` and `BigQueryWrite`) with native Apache Arrow `RecordBatch` streaming and `nanoarrow (>= 0.6.0)` integration. It serves both as the Arrow transfer backend for `bigrquery` (`api = "arrow"`) and as a direct client declaring **4 exported functions** in `NAMESPACE`: `bqs_table_download()`, `bqs_table_upload()`, `bqs_auth()`, and `bqs_deauth()`.
+`bigrquerystorage` (`meztez/bigrquerystorage`, v1.3.2, Apache-2.0, `R >= 4.1`) is a CRAN R + C++17 package wrapping Google's BigQuery Storage v1 gRPC APIs (`BigQueryRead` and `BigQueryWrite`) with native Apache Arrow `RecordBatch` streaming and `nanoarrow (>= 0.6.0)` integration. It serves both as the Arrow transfer backend for `bigrquery` (`api = "arrow"`) and as a direct client declaring **4 exported functions** in `NAMESPACE`: `bqs_table_download()`, `bqs_table_upload()`, `bqs_auth()`, and `bqs_deauth()`.
 
 ## Knowledge Map
 

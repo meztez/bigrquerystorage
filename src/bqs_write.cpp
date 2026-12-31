@@ -18,7 +18,7 @@ int64_t execute_parallel_write(BigQueryReadClient* client_ptr,
   if (m == 0) return 0;
 
   num_streams = std::max(1, std::min<int>(num_streams, static_cast<int>(m)));
-  client_ptr->EnsureWriteChannels(static_cast<size_t>(num_streams), true);
+  client_ptr->EnsureWriteChannels(static_cast<size_t>(num_streams), false);
 
   bool is_default = (stream_type == "DEFAULT");
   std::vector<std::string> stream_names(static_cast<size_t>(num_streams));
@@ -508,7 +508,7 @@ bool BigQueryReadClient::AppendArrowBatchesWorkStealing(
 // [[Rcpp::export(rng=false)]]
 void bqs_warm_write_channels(SEXP client, int n_channels = 0) {
   Rcpp::XPtr<BigQueryReadClient> client_ptr(client);
-  client_ptr->EnsureWriteChannels(static_cast<size_t>(n_channels > 0 ? n_channels : 10), true);
+  client_ptr->EnsureWriteChannels(static_cast<size_t>(n_channels > 0 ? n_channels : 10), false);
 }
 
 // [[Rcpp::export(rng=false)]]
@@ -639,7 +639,7 @@ double bqs_arrow_write(SEXP client,
     true);
 
   num_streams = std::min<int>(num_streams, static_cast<int>(specs.size()));
-  client_ptr->EnsureWriteChannels(static_cast<size_t>(num_streams), true);
+  client_ptr->EnsureWriteChannels(static_cast<size_t>(num_streams), false);
 
   std::vector<int64_t> batch_rows(specs.size());
   for (size_t i = 0; i < specs.size(); i++) batch_rows[i] = specs[i].row_len;
