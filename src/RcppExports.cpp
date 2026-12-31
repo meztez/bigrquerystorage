@@ -112,6 +112,16 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// bqs_client_state
+Rcpp::List bqs_client_state(SEXP client);
+RcppExport SEXP _bigrquerystorage_bqs_client_state(SEXP clientSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type client(clientSEXP);
+    rcpp_result_gen = Rcpp::wrap(bqs_client_state(client));
+    return rcpp_result_gen;
+END_RCPP
+}
 // bqs_ipc_stream
 SEXP bqs_ipc_stream(SEXP client, std::string project, std::string dataset, std::string table, std::string parent, std::int64_t n, std::vector<std::string> selected_fields, std::string row_restriction, std::double_t sample_percentage, std::int64_t timestamp_seconds, std::int32_t timestamp_nanos, bool quiet, int32_t max_stream_count, int32_t compression_codec, int32_t max_threads);
 RcppExport SEXP _bigrquerystorage_bqs_ipc_stream(SEXP clientSEXP, SEXP projectSEXP, SEXP datasetSEXP, SEXP tableSEXP, SEXP parentSEXP, SEXP nSEXP, SEXP selected_fieldsSEXP, SEXP row_restrictionSEXP, SEXP sample_percentageSEXP, SEXP timestamp_secondsSEXP, SEXP timestamp_nanosSEXP, SEXP quietSEXP, SEXP max_stream_countSEXP, SEXP compression_codecSEXP, SEXP max_threadsSEXP) {
@@ -284,6 +294,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_bigrquerystorage_bqs_init_logger", (DL_FUNC) &_bigrquerystorage_bqs_init_logger, 0},
     {"_bigrquerystorage_grpc_version", (DL_FUNC) &_bigrquerystorage_grpc_version, 0},
     {"_bigrquerystorage_bqs_client", (DL_FUNC) &_bigrquerystorage_bqs_client, 6},
+    {"_bigrquerystorage_bqs_client_state", (DL_FUNC) &_bigrquerystorage_bqs_client_state, 1},
     {"_bigrquerystorage_bqs_ipc_stream", (DL_FUNC) &_bigrquerystorage_bqs_ipc_stream, 15},
     {"_bigrquerystorage_bqs_download_direct", (DL_FUNC) &_bigrquerystorage_bqs_download_direct, 18},
     {"_bigrquerystorage_bqs_warm_write_channels", (DL_FUNC) &_bigrquerystorage_bqs_warm_write_channels, 2},

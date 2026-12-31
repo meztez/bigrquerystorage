@@ -37,6 +37,10 @@ bqs_client <- function(client_info, service_configuration, refresh_token = "", a
     .Call(`_bigrquerystorage_bqs_client`, client_info, service_configuration, refresh_token, access_token, root_certificate, target)
 }
 
+bqs_client_state <- function(client) {
+    .Call(`_bigrquerystorage_bqs_client_state`, client)
+}
+
 bqs_ipc_stream <- function(client, project, dataset, table, parent, n, selected_fields, row_restriction = "", sample_percentage = -1L, timestamp_seconds = 0L, timestamp_nanos = 0L, quiet = FALSE, max_stream_count = 0L, compression_codec = 0L, max_threads = 0L) {
     .Call(`_bigrquerystorage_bqs_ipc_stream`, client, project, dataset, table, parent, n, selected_fields, row_restriction, sample_percentage, timestamp_seconds, timestamp_nanos, quiet, max_stream_count, compression_codec, max_threads)
 }

@@ -179,3 +179,23 @@ SEXP bqs_client(std::string client_info,
   return Rcpp::XPtr<BigQueryReadClient, Rcpp::PreserveStorage,
                     Rcpp::standard_delete_finalizer<BigQueryReadClient>, true>(client, true);
 }
+
+// [[Rcpp::export(rng=false)]]
+Rcpp::List bqs_client_state(SEXP client) {
+  Rcpp::XPtr<BigQueryReadClient> client_ptr(client);
+  std::string read_state = "NONE";
+  if (client_ptr->ReadChannelCount() > 0) {
+    switch (client_ptr->ReadChannelState(0)) {
+      case GRPC_CHANNEL_IDLE: read_state = "IDLE"; break;
+      case GRPC_CHANNEL_CONNECTING: read_state = "CONNECTING"; break;
+      case GRPC_CHANNEL_READY: read_state = "READY"; break;
+      case GRPC_CHANNEL_TRANSIENT_FAILURE: read_state = "TRANSIENT_FAILURE"; break;
+      case GRPC_CHANNEL_SHUTDOWN: read_state = "SHUTDOWN"; break;
+    }
+  }
+  return Rcpp::List::create(
+    Rcpp::Named("read_channels") = static_cast<int>(client_ptr->ReadChannelCount()),
+    Rcpp::Named("write_channels") = static_cast<int>(client_ptr->WriteChannelCount()),
+    Rcpp::Named("read_state") = read_state
+  );
+}

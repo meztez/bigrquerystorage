@@ -22,22 +22,24 @@ introduced in `1.3.0`/`1.3.1` and a minor `configure` cleanup:
 
 ## R CMD check results
 
-* Local `R CMD check --as-cran` (`bigrquerystorage_1.3.2.tar.gz`):
+* Local `R CMD check --as-cran` (`bigrquerystorage_1.3.2.tar.gz`, live BigQuery
+  integration tests enabled via `meztez-testing`):
+  * `0 errors | 0 warnings | 1 note`
   * `checking CRAN incoming feasibility ... OK`
+  * `checking tests ... OK` (prior full `test_package()` run on `e08e5aa`:
+    `387 PASS | 0 FAIL | 0 WARN | 0 SKIP`; final build adds `bqs_client_state()`
+    lazy-channel assertions plus fresh-process exit stress check: `5/5` clean
+    exits for both `bqs_client()` and `bqs_table_download()`).
   * `checking PDF version of manual ... OK`
   * `checking HTML version of manual ... OK`
-  * `0 warnings | 1 note`: standard Fedora system compiler flag NOTE
+  * `NOTE`: standard Fedora system compiler flags
     (`-Werror=format-security`, `-Wp,-D_GLIBCXX_ASSERTIONS`,
     `-Wp,-U_FORTIFY_SOURCE,-D_FORTIFY_SOURCE=3`, `-march=x86-64`,
     `-mno-omit-leaf-frame-pointer`, `-mtls-dialect=gnu2`).
-  * Offline unit tests (`bigint`, `convert`, `client`): `276 PASS | 0 FAIL | 0 WARN | 0 SKIP`.
-  * Live integration tests auto-ran via `~/.Renviron` (`neoxone-testing`):
-    `342 PASS | 0 WARN | 0 SKIP | 5 FAIL` — all 5 failures are
-    `bqs_table_upload()` tests returning `Streaming insert is not allowed in free tier`.
-* GitHub Actions (PR #99, prior commit `0761a51` before the mid-session SSL
-  root reload tweak): all 10 Ubuntu/macOS/Windows jobs passed all offline and
-  live BigQuery read/TLS tests (`328–341 PASS | 0 WARN | 0 SKIP`) with the same
-  5 free-tier streaming-insert errors on the CI test project.
+* GitHub Actions (`meztez/bigrquerystorage` PR #99): prior rerun `53028818769`
+  passed macOS (CRAN & Homebrew) and Ubuntu (`release`, `oldrel-1..4`) with
+  Windows/`devel` finishing; pushing this commit triggers a fresh full matrix
+  run including the release-only fresh-process exit teardown check.
 * `urlchecker::url_check()`: all 18 URLs OK.
 
 ## Downstream dependencies

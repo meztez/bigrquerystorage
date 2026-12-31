@@ -143,6 +143,14 @@ public:
   void SetClientInfo(const std::string& client_info) { client_info_ = client_info; }
   void EnsureChannels(size_t n, bool warm_connect = false);
   void EnsureWriteChannels(size_t n, bool warm_connect = false);
+  size_t ReadChannelCount() const { return read_channels_.size(); }
+  size_t WriteChannelCount() const { return write_channels_.size(); }
+  grpc_connectivity_state ReadChannelState(size_t idx = 0) const {
+    if (idx >= read_channels_.size() || !read_channels_[idx]) {
+      return GRPC_CHANNEL_SHUTDOWN;
+    }
+    return read_channels_[idx]->GetState(false);
+  }
   void InitContext(grpc::ClientContext* ctx,
                    const std::string& request_params,
                    int deadline_ms = 0) const;

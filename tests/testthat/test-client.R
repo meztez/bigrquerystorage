@@ -13,6 +13,10 @@ test_that("bqs_client constructs lazily and cleans up without error", {
     target = "127.0.0.1:1"
   )
   expect_type(client_default, "externalptr")
+  st_default <- bqs_client_state(client_default)
+  expect_identical(st_default$read_channels, 1L)
+  expect_identical(st_default$write_channels, 0L)
+  expect_identical(st_default$read_state, "IDLE")
 
   roots <- system.file("roots.pem", package = "bigrquerystorage")
   if (nzchar(roots) && file.exists(roots)) {
@@ -24,6 +28,10 @@ test_that("bqs_client constructs lazily and cleans up without error", {
       target = "127.0.0.1:1"
     )
     expect_type(client_explicit, "externalptr")
+    st_explicit <- bqs_client_state(client_explicit)
+    expect_identical(st_explicit$read_channels, 1L)
+    expect_identical(st_explicit$write_channels, 0L)
+    expect_identical(st_explicit$read_state, "IDLE")
   }
 })
 
