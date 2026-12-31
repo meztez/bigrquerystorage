@@ -96,8 +96,7 @@ BigQueryReadClient::BigQueryReadClient(std::shared_ptr<grpc::ChannelCredentials>
     : cred_(std::move(cred)),
       target_(target),
       service_configuration_(service_configuration) {
-  EnsureChannels(24, true);
-  EnsureWriteChannels(12, true);
+  EnsureChannels(1, false);
 }
 
 template <typename ServiceT>
@@ -122,7 +121,6 @@ void BigQueryReadClient::EnsureChannelPool(
       args.SetInt("bigrquerystorage.channel_id", static_cast<int>(stubs->size()));
     }
     auto channel = grpc::CreateCustomChannel(target_, cred_, args);
-    if (warm_connect) channel->GetState(true);
     channels->push_back(channel);
     stubs->push_back(ServiceT::NewStub(channel));
   }
@@ -178,5 +176,6 @@ SEXP bqs_client(std::string client_info,
 
   auto* client = new BigQueryReadClient(cred, target, readfile(service_configuration));
   client->SetClientInfo(client_info);
-  return Rcpp::XPtr<BigQueryReadClient>(client, true);
+  return Rcpp::XPtr<BigQueryReadClient, Rcpp::PreserveStorage,
+                    Rcpp::standard_delete_finalizer<BigQueryReadClient>, true>(client, true);
 }

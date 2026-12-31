@@ -141,8 +141,8 @@ public:
                      const std::string& service_configuration);
 
   void SetClientInfo(const std::string& client_info) { client_info_ = client_info; }
-  void EnsureChannels(size_t n, bool warm_connect = true);
-  void EnsureWriteChannels(size_t n, bool warm_connect = true);
+  void EnsureChannels(size_t n, bool warm_connect = false);
+  void EnsureWriteChannels(size_t n, bool warm_connect = false);
   void InitContext(grpc::ClientContext* ctx,
                    const std::string& request_params,
                    int deadline_ms = 0) const;

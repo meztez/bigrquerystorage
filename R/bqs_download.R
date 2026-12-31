@@ -290,8 +290,8 @@ bqs_auth <- function() {
     refresh_token <- ""
   }
 
-  root_certificate <- Sys.getenv("GRPC_DEFAULT_SSL_ROOTS_FILE_PATH")
-
+  # Leave root_certificate empty so gRPC reads GRPC_DEFAULT_SSL_ROOTS_FILE_PATH
+  # once into its shared default root store rather than re-parsing per channel.
   .global$client$ptr <- bqs_client(
     client_info = bqs_ua(),
     service_configuration = system.file(
@@ -301,7 +301,7 @@ bqs_auth <- function() {
     ),
     refresh_token = refresh_token,
     access_token = access_token,
-    root_certificate = root_certificate
+    root_certificate = ""
   )
 
   .global$client$creation <- as.numeric(Sys.time())
